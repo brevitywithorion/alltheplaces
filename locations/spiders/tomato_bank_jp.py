@@ -19,7 +19,8 @@ class TomatoBankJPSpider(MapionSpider):
     website_template = "https://sasp.mapion.co.jp/b/tomatobank/info/{}/"
 
     def post_process_item(self, item: Feature, poi: dict, response: Response) -> Iterable[Feature]:
-        address = poi["full_address"].strip()
+        # Some shared ATMs have no address, e.g. "天満屋ハピーズ西大寺モール"
+        address = poi.get("full_address", "").strip()
         # Branches that work from another branch's office,
         # e.g. "岡山県井原市井原町296-1（井原支店内）"
         if re.search(r"（[^）]*支店内）$", address):
@@ -30,7 +31,7 @@ class TomatoBankJPSpider(MapionSpider):
 
         item["name"] = self.item_attributes["brand"]
         item["branch"] = poi["name"].removeprefix("トマト").strip()
-        item["addr_full"] = re.sub(r"（[^）]*）$", "", address).strip()
+        item["addr_full"] = re.sub(r"（[^）]*）$", "", address).strip() or None
         if kana := poi.get("poi_name_yomi"):
             item["extras"]["branch:ja-Hira"] = katakana_to_hiragana(kana).removeprefix("とまと")
         # The business support plaza also lists a "0088" free call number,
