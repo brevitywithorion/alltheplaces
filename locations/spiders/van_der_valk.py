@@ -1,4 +1,5 @@
 import json
+import re
 from typing import Any
 
 from scrapy import Spider
@@ -20,6 +21,7 @@ class VanDerValkSpider(Spider):
             item = DictParser.parse(hotel)
             item["ref"] = hotel["guid"]
             item["branch"] = name
-            item["website"] = hotel["toUrl"]
+            # The hotel list comes from the Dutch site, so hotels outside the Netherlands link to their /nl page.
+            item["website"] = re.sub(r"/nl/?$", "/", hotel["toUrl"])
             apply_category(Categories.HOTEL, item)
             yield item
