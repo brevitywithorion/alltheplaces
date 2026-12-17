@@ -10,9 +10,16 @@ class ZadigEtVoltaireSpider(SitemapSpider, StructuredDataSpider):
         "brand": "Zadig & Voltaire",
         "brand_wikidata": "Q3574548",
     }
-    sitemap_urls = ["https://storelocator.zadig-et-voltaire.com/us/sitemap.xml"]
+    sitemap_urls = ["https://storelocator.zadig-et-voltaire.com/sitemap.xml"]
     sitemap_rules = [
-        (r"/us/.*[0-9]+$", "parse_sd"),
+        (r"/fr/france/.*[0-9]+$", "parse_sd"),
+        (r"/uk/united-kingdom/.*[0-9]+$", "parse_sd"),
+        (r"/de/deutschland/.*[0-9]+$", "parse_sd"),
+        (r"/be/belgium/.*[0-9]+$", "parse_sd"),
+        (r"/ch/switzerland/.*[0-9]+$", "parse_sd"),
+        (r"/it/italia/.*[0-9]+$", "parse_sd"),
+        (r"/es/espana/.*[0-9]+$", "parse_sd"),
+        (r"/us/(?!(france|united-kingdom|germany|belgium|switzerland|italy|spain)/).*[0-9]+$", "parse_sd"),
     ]
     drop_attributes = ["twitter"]
 
