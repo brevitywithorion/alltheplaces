@@ -283,7 +283,11 @@ class LinkedDataParser:
 
     @staticmethod
     def get_clean(obj, key):
-        if value := obj.get(key):
+        value = obj.get(key)
+        # Numeric zero is a real value, e.g. a latitude on the equator
+        if isinstance(value, (int, float)) and not isinstance(value, bool):
+            return value
+        if value:
             if isinstance(value, str):
                 if value == "null":
                     return None
@@ -293,7 +297,7 @@ class LinkedDataParser:
     @staticmethod
     def get_case_insensitive(obj, key):
         # Prioritise the case correct key
-        if value := LinkedDataParser.get_clean(obj, key):
+        if (value := LinkedDataParser.get_clean(obj, key)) is not None:
             return value
 
         for real_key in obj:

@@ -49,6 +49,19 @@ def test_ld():
     assert i["ref"] is None
 
 
+def test_ld_zero_coordinates():
+    for lat, lon in [(5.6037, 0.0), (0.0, 109.3333), (51.48, 0)]:
+        i = LinkedDataParser.parse_ld(
+            {
+                "@context": "https://schema.org",
+                "@type": "Store",
+                "geo": {"@type": "GeoCoordinates", "latitude": lat, "longitude": lon},
+            }
+        )
+        assert i["lat"] == lat
+        assert i["lon"] == lon
+
+
 def test_strip_whitespace():
     i = LinkedDataParser.parse_ld(json.loads("""
             {
