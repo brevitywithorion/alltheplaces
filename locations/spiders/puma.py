@@ -1,7 +1,9 @@
 import re
 from typing import AsyncIterator
 
+import phonenumbers
 import pycountry
+from phonenumbers import NumberParseException
 from scrapy.http import JsonRequest, Request
 
 from locations.categories import Categories, apply_category
@@ -39,19 +41,26 @@ class PumaSpider(JSONBlobSpider):
             item.update(PUMA_BRANDS["PUMA STORE"])
             # Not moving name to branch because of locations in scripts I don't know. Leave given name as name for now
         item["street_address"] = item.pop("street")
+        country_code = response.url.rsplit("market=", 1)[-1]
         # Can't tell what the channel does, but it is required.
         # May be different by default for different countries, and only seems to change the image info very slightly
         yield JsonRequest(
             url=f"https://prod.storelocator.puma.com/api/stores/{location['id']}?channel=677",
             callback=self.parse_opening_hours,
-            meta={"item": item},
+            meta={"item": item, "country_code": country_code},
         )
 
     def parse_opening_hours(self, response):
         item = response.meta["item"]
         location = response.json()
 
-        item["phone"] = location.get("phone")
+        phone = location.get("phone")
+        if phone:
+            try:
+                if phonenumbers.is_valid_number(phonenumbers.parse(phone, response.meta.get("country_code"))):
+                    item["phone"] = phone
+            except NumberParseException:
+                pass
         item["email"] = location.get("email")
 
         item["opening_hours"] = OpeningHours()
